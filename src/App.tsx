@@ -7,7 +7,15 @@ import {
   useTransform,
   useMotionValueEvent,
 } from "framer-motion";
-import { FaCode, FaJs, FaMicrochip, FaPython } from "react-icons/fa";
+import {
+  FaBrain,
+  FaDocker,
+  FaEye,
+  FaMicrochip,
+  FaPython,
+  FaReact,
+} from "react-icons/fa";
+import { SiCplusplus, SiPytorch } from "react-icons/si";
 import CursorLens from "./CursorLens";
 import SectionBlock from "./components/SectionBlock";
 import LoadingScreen from "./components/LoadingScreen";
@@ -16,6 +24,7 @@ import ProjectCard from "./components/ProjectCard";
 import AnimatedHobbyStickers from "./components/AnimatedHobbyStickers";
 import SiteHeader from "./components/SiteHeader";
 import HeroHud from "./components/HeroHud";
+import { useIsMobile } from "./hooks/useIsMobile";
 
 // Lazy-loaded heavy components for performance
 const FloatingSkillsCloud = React.lazy(
@@ -39,14 +48,14 @@ type TechBadge = {
 };
 
 const techBadges: TechBadge[] = [
-  { label: "C", icon: FaCode, left: "2%", top: "72%", delay: "0s" },
-  { label: "C#", icon: FaCode, left: "10%", top: "48%", delay: "0.4s" },
-  { label: "C++", icon: FaCode, left: "24%", top: "28%", delay: "0.8s" },
-  { label: "JS", icon: FaJs, left: "40%", top: "14%", delay: "1.2s" },
-  { label: "TS", icon: FaCode, left: "58%", top: "12%", delay: "1.6s" },
-  { label: "Python", icon: FaPython, left: "76%", top: "24%", delay: "2s" },
-  { label: "VHDL", icon: FaCode, left: "90%", top: "44%", delay: "2.4s" },
-  { label: "ARM", icon: FaMicrochip, left: "98%", top: "68%", delay: "2.8s" },
+  { label: "PyTorch", icon: SiPytorch, left: "4%", top: "70%", delay: "0s" },
+  { label: "Python", icon: FaPython, left: "11%", top: "46%", delay: "0.4s" },
+  { label: "OpenCV", icon: FaEye, left: "24%", top: "26%", delay: "0.8s" },
+  { label: "RAG & LLMs", icon: FaBrain, left: "42%", top: "14%", delay: "1.2s" },
+  { label: "C / C++", icon: SiCplusplus, left: "60%", top: "13%", delay: "1.6s" },
+  { label: "VHDL", icon: FaMicrochip, left: "77%", top: "24%", delay: "2s" },
+  { label: "React / TS", icon: FaReact, left: "90%", top: "44%", delay: "2.4s" },
+  { label: "Docker", icon: FaDocker, left: "96%", top: "68%", delay: "2.8s" },
 ];
 
 const navLinks = [
@@ -83,35 +92,62 @@ function AppContent() {
   const [isMenuOpen, setIsMenuOpen] = React.useState(false);
   const [activeSection, setActiveSection] = React.useState("hero");
   const [onDarkBg, setOnDarkBg] = React.useState(false);
+  const [showAllMobileProjects, setShowAllMobileProjects] =
+    React.useState(false);
+  const isMobile = useIsMobile(768);
+  const [theme, setTheme] = React.useState<"dark" | "light">(() => {
+    if (typeof window === "undefined") return "dark";
+    const saved = window.localStorage.getItem("portfolio-theme");
+    return saved === "light" ? "light" : "dark";
+  });
   const aboutRef = React.useRef<HTMLElement | null>(null);
+
+  React.useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    window.localStorage.setItem("portfolio-theme", theme);
+  }, [theme]);
+
+  const toggleTheme = React.useCallback(() => {
+    setTheme((prev) => (prev === "dark" ? "light" : "dark"));
+  }, []);
+
+  const isLightTheme = theme === "light";
 
   const { scrollYProgress: heroToAboutProgress } = useScroll({
     target: aboutRef,
     offset: ["start end", "start start"],
   });
 
-  // Calculate header color based on scroll
-  // Hero is light background -> text should be dark (#2c330f)
-  // About and beyond are dark -> text should be light (#e2e0d4)
+  // Calculate header color based on scroll & theme
+  // On mobile, hero+about are unified with the dark/light section background right away.
+  // On desktop, Hero is light background -> text should be dark (#2c330f) until About.
   const headerTextColor = useTransform(
     heroToAboutProgress,
     [0.1, 0.4],
-    ["#2c330f", "#e2e0d4"],
+    isLightTheme
+      ? ["#1f2414", "#1f2414"]
+      : isMobile
+        ? ["#e2e0d4", "#e2e0d4"]
+        : ["#2c330f", "#e2e0d4"],
   );
 
   const headerBorderColor = useTransform(
     heroToAboutProgress,
     [0.1, 0.4],
-    ["rgba(44, 51, 15, 0.4)", "rgba(255, 255, 255, 0.4)"],
+    isLightTheme
+      ? ["rgba(31, 36, 20, 0.35)", "rgba(31, 36, 20, 0.35)"]
+      : isMobile
+        ? ["rgba(255, 255, 255, 0.4)", "rgba(255, 255, 255, 0.4)"]
+        : ["rgba(44, 51, 15, 0.4)", "rgba(255, 255, 255, 0.4)"],
   );
 
   // Track when we've scrolled onto a dark section
   useMotionValueEvent(heroToAboutProgress, "change", (v) => {
-    setOnDarkBg(v > 0.25);
+    setOnDarkBg(!isLightTheme && (isMobile || v > 0.25));
   });
 
-  // Lines should be light when on dark backgrounds OR when menu is open
-  const needsLightLines = onDarkBg || isMenuOpen;
+  // Lines should be light when on dark backgrounds OR when menu is open in dark mode
+  const needsLightLines = !isLightTheme && (isMobile || onDarkBg || isMenuOpen);
 
   const aboutContentOpacity = useTransform(
     heroToAboutProgress,
@@ -158,99 +194,193 @@ function AppContent() {
         headerBorderColor={headerBorderColor}
         activeSection={activeSection}
         navLinks={navLinks}
+        theme={theme}
+        onToggleTheme={toggleTheme}
         onToggleMenu={() => setIsMenuOpen((prev) => !prev)}
         onNavigate={scrollToSection}
       />
 
-      <section id="hero" className="hero-section">
-        <HeroHud badges={techBadges} />
+      {isMobile ? (
+        /* Unified Mobile Hero + About Section */
+        <SectionBlock
+          id="hero"
+          className="mobile-hero-about-section"
+          sectionRef={aboutRef}
+          blob={{
+            backgroundColor: isLightTheme ? "#f2f3ea" : "#171a10",
+            blobColor: isLightTheme ? "#6b8518" : "#d2ff00",
+            blobCount: 6,
+            blobSize: 240,
+            blobComplexity: 140,
+            blobSpeed: 0.5,
+            strokeOpacity: isLightTheme ? 0.14 : 0.18,
+          }}
+        >
+          <div id="about" className="mobile-hero-about-inner">
+            <div className="mobile-hero-top">
+              <div className="mobile-hero-photo-card">
+                <img
+                  src={aboutImage}
+                  alt="Seif Atef"
+                  className="mobile-hero-photo"
+                />
+              </div>
 
-        <CursorLens
-          baseImage={baseImg}
-          revealImage={revealImg}
-          objectFit="cover"
-          backgroundColor="#F2F2F2"
-          blobOutlineColor="#A1A1A1"
-          parallaxStrength={8}
-          showBackground={true}
-          bgBlobCount={11}
-          bgBlobSize={300}
-          bgBlobComplexity={200}
-          bgBlobSpeed={0.8}
-          blobStrokeWidth={1.5}
-          previewCursor={false}
-          blobSize={400}
-          shapeComplexity={1.5}
-          roughness={50}
-          speed={600}
-          viscosity={4}
-        />
-      </section>
-
-      {/* About Me — deep olive dark, lime-tinted blobs */}
-      <SectionBlock
-        id="about"
-        className="about-section"
-        sectionRef={aboutRef}
-        blob={{
-          backgroundColor: "#171a10",
-          blobColor: "#d2ff00",
-          blobCount: 9,
-          blobSize: 300,
-          blobComplexity: 180,
-          blobSpeed: 0.6,
-          strokeOpacity: 0.18,
-        }}
-      >
-        <SectionReveal>
-          <motion.div
-            className="about-layout"
-            style={{ opacity: aboutContentOpacity }}
-          >
-            <div className="about-photo-wrap">
-              <img
-                src={aboutImage}
-                alt="Seif Atef"
-                className="about-photo"
-                loading="lazy"
-              />
+              <div className="mobile-hero-intro">
+                <span className="mobile-hero-role">
+                  Software Developer
+                  <br />
+                  Systems &amp; Applied AI
+                </span>
+                <div className="mobile-hero-badges" aria-hidden="true">
+                  {techBadges.slice(0, 6).map((badge) => {
+                    const Icon = badge.icon;
+                    return (
+                      <span
+                        key={badge.label}
+                        className="mobile-hero-badge"
+                        style={{ animationDelay: badge.delay }}
+                      >
+                        <Icon className="tech-badge-icon" />
+                        <span>{badge.label}</span>
+                      </span>
+                    );
+                  })}
+                </div>
+              </div>
             </div>
 
-            <div className="about-copy">
+            <div className="about-copy mobile-about-copy">
               <h2 className="about-heading about-heading-row">
                 About Me <AnimatedHobbyStickers />
               </h2>
               <p>
-                Hi, I&apos;m Seif Atef, a Computer Engineering student at Cairo
-                University and a full-stack developer interested in building
-                intelligent and scalable systems.
+                I&apos;m a Computer Engineering student at Cairo University
+                interested in building intelligent software systems—spanning
+                systems programming, computer architecture, machine learning,
+                deep learning, and computer vision.
               </p>
               <p>
-                My work spans frontend and backend development, along with a
-                growing focus on artificial intelligence and system
-                architecture. I enjoy designing complete solutions, from
-                building user interfaces to developing backend services and
-                APIs.
+                I&apos;ve built multi-process systems in C, VHDL processor
+                pipelines, ML inference APIs, traffic-sign CV pipelines, and
+                first-principles neural networks in PyTorch. Currently expanding
+                into RAG, vector search, and agentic AI systems.
               </p>
               <blockquote className="about-quote">
                 I don&apos;t always have a solution, but I know how to find one.
               </blockquote>
             </div>
-          </motion.div>
-        </SectionReveal>
-      </SectionBlock>
+          </div>
+        </SectionBlock>
+      ) : (
+        <>
+          <section id="hero" className="hero-section">
+            <HeroHud badges={techBadges} />
 
-      {/* Skills — near-black blue-grey, cyan blobs */}
+            <CursorLens
+              baseImage={baseImg}
+              revealImage={revealImg}
+              objectFit="cover"
+              backgroundColor={isLightTheme ? "#f5f4ef" : "#F2F2F2"}
+              blobOutlineColor={isLightTheme ? "#8c9670" : "#A1A1A1"}
+              parallaxStrength={8}
+              showBackground={true}
+              bgBlobCount={11}
+              bgBlobSize={300}
+              bgBlobComplexity={200}
+              bgBlobSpeed={0.8}
+              blobStrokeWidth={1.5}
+              previewCursor={false}
+              blobSize={400}
+              shapeComplexity={1.5}
+              roughness={50}
+              speed={600}
+              viscosity={4}
+            />
+          </section>
+
+          {/* About Me — deep olive dark (or warm cream-olive in light mode) */}
+          <SectionBlock
+            id="about"
+            className="about-section"
+            sectionRef={aboutRef}
+            blob={{
+              backgroundColor: isLightTheme ? "#f2f3ea" : "#171a10",
+              blobColor: isLightTheme ? "#6b8518" : "#d2ff00",
+              blobCount: 9,
+              blobSize: 300,
+              blobComplexity: 180,
+              blobSpeed: 0.6,
+              strokeOpacity: isLightTheme ? 0.14 : 0.18,
+            }}
+          >
+            <SectionReveal>
+              <motion.div
+                className="about-layout"
+                style={{ opacity: aboutContentOpacity }}
+              >
+                <div className="about-photo-wrap">
+                  <img
+                    src={aboutImage}
+                    alt="Seif Atef"
+                    className="about-photo"
+                    loading="lazy"
+                  />
+                </div>
+
+                <div className="about-copy">
+                  <h2 className="about-heading about-heading-row">
+                    About Me <AnimatedHobbyStickers />
+                  </h2>
+                  <p>
+                    I&apos;m a Computer Engineering student at Cairo University
+                    interested in building intelligent software systems. My work
+                    spans software engineering, systems programming, computer
+                    architecture, machine learning, deep learning and computer
+                    vision.
+                  </p>
+                  <p>
+                    I&apos;ve developed multi-process systems in C, worked on
+                    processor architecture using VHDL, built backend services
+                    and ML inference APIs, and implemented computer-vision
+                    pipelines for traffic-sign recognition. I&apos;ve also
+                    explored deep learning from first principles through
+                    automatic differentiation, neural-network implementations
+                    and language modelling using PyTorch.
+                  </p>
+                  <p>
+                    Currently, I&apos;m expanding my AI expertise into LLM
+                    applications, embeddings, vector search, retrieval-augmented
+                    generation (RAG), and agentic AI systems, including tool use
+                    and multi-agent orchestration.
+                  </p>
+                  <p>
+                    I&apos;m particularly interested in intelligent systems,
+                    computer vision, robotics and perception, and the
+                    intersection of software engineering and AI.
+                  </p>
+                  <blockquote className="about-quote">
+                    I don&apos;t always have a solution, but I know how to find
+                    one.
+                  </blockquote>
+                </div>
+              </motion.div>
+            </SectionReveal>
+          </SectionBlock>
+        </>
+      )}
+
+      {/* Skills — near-black blue-grey (or cool alabaster in light mode) */}
       <SectionBlock
         id="skills"
         blob={{
-          backgroundColor: "#0e1117",
-          blobColor: "#00d4ff",
+          backgroundColor: isLightTheme ? "#eef2f5" : "#0e1117",
+          blobColor: isLightTheme ? "#0284c7" : "#00d4ff",
           blobCount: 11,
           blobSize: 260,
           blobComplexity: 140,
           blobSpeed: 0.8,
-          strokeOpacity: 0.15,
+          strokeOpacity: isLightTheme ? 0.12 : 0.15,
         }}
       >
         <SectionReveal>
@@ -259,12 +389,13 @@ function AppContent() {
             <div className="skills-copy">
               <h2 className="section-title skills-title">Skills</h2>
               <p className="skills-description">
-                A comprehensive toolkit spanning low-level systems programming
-                to modern full-stack web architectures.
+                A multidisciplinary toolkit spanning deep learning, computer
+                vision, and RAG systems to low-level C/VHDL architecture and
+                full-stack engineering.
                 <br />
                 <br />
-                Drag and rotate the interactive 3D cloud to explore the
-                languages, frameworks, and tools that power my applications.
+                Explore the languages, ML frameworks, and systems tools that
+                power my work.
               </p>
             </div>
 
@@ -284,18 +415,18 @@ function AppContent() {
         </SectionReveal>
       </SectionBlock>
 
-      {/* Projects — dark charcoal, warm amber blobs */}
+      {/* Projects — dark charcoal (or warm parchment in light mode) */}
       <SectionBlock
         id="projects"
         className="projects-section"
         blob={{
-          backgroundColor: "#14110e",
-          blobColor: "#ff9500",
+          backgroundColor: isLightTheme ? "#f6f2eb" : "#14110e",
+          blobColor: isLightTheme ? "#d97706" : "#ff9500",
           blobCount: 10,
           blobSize: 320,
           blobComplexity: 200,
           blobSpeed: 0.5,
-          strokeOpacity: 0.16,
+          strokeOpacity: isLightTheme ? 0.12 : 0.16,
         }}
       >
         <div className="projects-shell">
@@ -303,26 +434,52 @@ function AppContent() {
             <h2 className="section-title section-title-center">Projects</h2>
 
             <div className="projects-grid">
-              {projectsData.map((project) => (
+              {(isMobile && !showAllMobileProjects
+                ? projectsData.filter((p) =>
+                    [
+                      "classical-cv-sign-detection",
+                      "sammili-bigram-lm",
+                      "micrograd-from-scratch",
+                      "octopi-ml-api",
+                      "vhdl-processor",
+                      "prodexa-frontend",
+                    ].includes(p.id),
+                  )
+                : projectsData
+              ).map((project) => (
                 <ProjectCard key={project.id} project={project} />
               ))}
             </div>
+
+            {isMobile && (
+              <div className="mobile-projects-toggle-wrap">
+                <button
+                  type="button"
+                  className="mobile-projects-toggle-btn"
+                  onClick={() => setShowAllMobileProjects((prev) => !prev)}
+                >
+                  {showAllMobileProjects
+                    ? "Show fewer projects"
+                    : `Show all ${projectsData.length} projects`}
+                </button>
+              </div>
+            )}
           </SectionReveal>
         </div>
       </SectionBlock>
 
-      {/* Experience — dark olive-green, muted lime blobs */}
+      {/* Experience — dark olive-green (or soft sage-paper in light mode) */}
       <SectionBlock
         id="experience"
         className="experience-section"
         blob={{
-          backgroundColor: "#111810",
-          blobColor: "#a8c400",
+          backgroundColor: isLightTheme ? "#eff4ed" : "#111810",
+          blobColor: isLightTheme ? "#4d7c0f" : "#a8c400",
           blobCount: 8,
           blobSize: 340,
           blobComplexity: 160,
           blobSpeed: 0.65,
-          strokeOpacity: 0.2,
+          strokeOpacity: isLightTheme ? 0.14 : 0.2,
         }}
       >
         <SectionReveal>
@@ -338,18 +495,18 @@ function AppContent() {
         </SectionReveal>
       </SectionBlock>
 
-      {/* Contact — deep charcoal-purple, soft violet blobs */}
+      {/* Contact — deep charcoal-purple (or soft lavender-paper in light mode) */}
       <SectionBlock
         id="contact"
         className="contact-section"
         blob={{
-          backgroundColor: "#110f17",
-          blobColor: "#9b7fea",
+          backgroundColor: isLightTheme ? "#f2eff7" : "#110f17",
+          blobColor: isLightTheme ? "#7c3aed" : "#9b7fea",
           blobCount: 9,
           blobSize: 290,
           blobComplexity: 150,
           blobSpeed: 0.55,
-          strokeOpacity: 0.18,
+          strokeOpacity: isLightTheme ? 0.12 : 0.18,
         }}
       >
         <SectionReveal>

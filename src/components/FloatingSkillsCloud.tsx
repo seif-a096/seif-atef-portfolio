@@ -3,15 +3,14 @@ import { Canvas, useFrame } from "@react-three/fiber";
 import { OrbitControls, Html, MeshDistortMaterial } from "@react-three/drei";
 import * as THREE from "three";
 import { skillsTreeData, type SkillNode } from "./SkillsData";
+import { useIsMobile, usePrefersReducedMotion } from "../hooks/useIsMobile";
 import styles from "./FloatingSkillsCloud.module.css";
 
-// Flatten the hierarchical skills data into a single array of skill nodes
 const flattenSkills = (
   node: SkillNode,
   depth: number = 0,
 ): (SkillNode & { depth: number })[] => {
   let result: (SkillNode & { depth: number })[] = [];
-  // Only include nodes that have an icon (the actual skills)
   if (node.icon) {
     result.push({ ...node, depth });
   }
@@ -28,20 +27,20 @@ const allSkills = flattenSkills(skillsTreeData);
 const SkillNodeCard = ({
   node,
   position,
+  index,
 }: {
   node: SkillNode & { depth: number };
   position: THREE.Vector3;
+  index: number;
 }) => {
   const ref = useRef<THREE.Group>(null);
   const labelRef = useRef<HTMLDivElement>(null);
   const color = node.color || "#00ff00";
   const Icon = node.icon;
-  // Offset phase for organic bobbing
-  const offset = useMemo(() => Math.random() * Math.PI * 2, []);
+  const offset = (index * 1.37) % (Math.PI * 2);
 
   useFrame((state) => {
     if (ref.current) {
-      // Gentle floating animation
       ref.current.position.y =
         position.y + Math.sin(state.clock.elapsedTime * 1.2 + offset) * 0.2;
     }
@@ -88,18 +87,56 @@ const SkillNodeCard = ({
   );
 };
 
+function MobileSkillsGrid() {
+  const categories = skillsTreeData.children || [];
+
+  return (
+    <div className={styles.mobileSkillsGrid}>
+      {categories.map((category) => (
+        <div key={category.name} className={styles.mobileCategoryBlock}>
+          <h3
+            className={styles.mobileCategoryTitle}
+            style={{ color: category.color || "#d2ff00" }}
+          >
+            {category.name}
+          </h3>
+          <div className={styles.mobilePillList}>
+            {(category.children || []).map((skill) => {
+              const Icon = skill.icon;
+              const color = skill.color || "#d2ff00";
+              return (
+                <span
+                  key={skill.name}
+                  className={styles.mobileSkillPill}
+                  style={{
+                    ["--skill-color" as string]: color,
+                    ["--skill-color-alpha" as string]: `${color}55`,
+                  }}
+                >
+                  {Icon && <Icon className={styles.mobileSkillIcon} />}
+                  <span>{skill.name}</span>
+                </span>
+              );
+            })}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export default function FloatingSkillsCloud() {
-  // Generate random spherical positions for each skill
+  const isMobile = useIsMobile(768);
+  const prefersReducedMotion = usePrefersReducedMotion();
+
   const positions = useMemo(() => {
     const pos = [];
-    const radius = 6;
+    const radius = 6.4;
     for (let i = 0; i < allSkills.length; i++) {
-      // Golden spiral method for somewhat even distribution
-      const phi = Math.acos(1 - (2 * (i + 0.5)) / allSkills.length); // Latitude
-      const theta = Math.PI * (1 + Math.sqrt(5)) * i; // Longitude
-
-      // Add a tiny bit of random radius variance so it's not a perfect sphere shell
-      const r = radius * (0.8 + Math.random() * 0.4);
+      const phi = Math.acos(1 - (2 * (i + 0.5)) / allSkills.length);
+      const theta = Math.PI * (1 + Math.sqrt(5)) * i;
+      const jitter = ((Math.sin(i * 12.9898) * 43758.5453) % 1 + 1) % 1;
+      const r = radius * (0.85 + jitter * 0.35);
 
       const x = r * Math.sin(phi) * Math.cos(theta);
       const y = r * Math.sin(phi) * Math.sin(theta);
@@ -110,12 +147,15 @@ export default function FloatingSkillsCloud() {
     return pos;
   }, []);
 
+  if (isMobile || prefersReducedMotion) {
+    return <MobileSkillsGrid />;
+  }
+
   return (
     <div className={styles.cloudRoot}>
-      {/* Interaction instruction */}
       <div className={styles.instruction}>Drag around • Scroll to zoom</div>
 
-      <Canvas camera={{ position: [0, 0, 15], fov: 60 }} shadows dpr={[1, 2]}>
+      <Canvas camera={{ position: [0, 0, 15.5], fov: 60 }} shadows dpr={[1, 2]}>
         <ambientLight intensity={0.5} />
         <directionalLight
           position={[10, 20, 10]}
@@ -123,7 +163,11 @@ export default function FloatingSkillsCloud() {
           castShadow
           shadow-mapSize={[1024, 1024]}
         />
-        <pointLight position={[-10, 10, -10]} color="#00d4ff" intensity={1.5} />
+        <pointLight
+          position={[-10, 10, -10]}
+          color="#00d4ff"
+          intensity={1.5}
+        />
         <pointLight position={[10, -10, 10]} color="#ff9500" intensity={1} />
 
         <group>
@@ -132,6 +176,7 @@ export default function FloatingSkillsCloud() {
               key={skill.name}
               node={skill}
               position={positions[i]}
+              index={i}
             />
           ))}
         </group>

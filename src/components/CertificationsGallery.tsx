@@ -13,26 +13,22 @@ export default function CertificationsGallery() {
     offset: ["start end", "end start"],
   });
 
-  const row1X = useTransform(scrollYProgress, [0, 1], ["15%", "-35%"]);
-  const row2X = useTransform(scrollYProgress, [0, 1], ["-25%", "15%"]);
+  const row1X = useTransform(scrollYProgress, [0, 1], ["12%", "-32%"]);
+  const row2X = useTransform(scrollYProgress, [0, 1], ["-25%", "12%"]);
 
-  // Row 1: JS, React, DEBI (frontend-focused)
-  const row1Base = certificationsData.filter((c) =>
-    ["js-complete", "react-ultimate", "debi-react"].includes(c.id),
-  );
+  // Row 1: AI, ML & Data Science certifications
+  const row1Base = certificationsData.filter((c) => c.track === "ai");
   const row1 = [...row1Base, ...row1Base, ...row1Base, ...row1Base];
 
-  // Row 2: Node.js backend, HTML/CSS, ICPC
-  const row2Base = certificationsData.filter((c) =>
-    ["nodejs-bootcamp", "html-css-responsive", "icpc-acpc"].includes(c.id),
-  );
-  const row2 = [...row2Base, ...row2Base, ...row2Base, ...row2Base];
+  // Row 2: Software & Web Engineering certifications
+  const row2Base = certificationsData.filter((c) => c.track === "web");
+  const row2 = [...row2Base, ...row2Base, ...row2Base];
 
   return (
     <div ref={containerRef} className={styles.galleryRoot}>
       <h2 className={`section-title ${styles.galleryTitle}`}>Certifications</h2>
 
-      {/* Row 1 */}
+      {/* Row 1 — AI / ML / Data Science */}
       <motion.div
         style={{
           x: row1X,
@@ -44,7 +40,7 @@ export default function CertificationsGallery() {
         ))}
       </motion.div>
 
-      {/* Row 2 — reversed order */}
+      {/* Row 2 — Software & Web Engineering */}
       <motion.div
         style={{
           x: row2X,
@@ -66,7 +62,12 @@ function CertCard({ cert }: { cert: Certification }) {
     <div
       className={`${styles.certCard} ${hasCredential ? styles.certCardClickable : ""}`}
     >
-      <img src={cert.image} alt={cert.name} className={styles.certImage} />
+      <img
+        src={cert.image}
+        alt={cert.name}
+        className={styles.certImage}
+        loading="lazy"
+      />
 
       {hasCredential && (
         <div className={styles.hoverOverlay}>

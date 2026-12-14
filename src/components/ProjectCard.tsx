@@ -32,7 +32,7 @@ export default function ProjectCard({ project }: { project: Project }) {
           <div className={styles.folderBack}>
             <div className={styles.folderTab}>
               <div className={styles.folderTabLabel}>
-                Proj // {project.id.slice(0, 5)}
+                {project.category}
               </div>
             </div>
           </div>

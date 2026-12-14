@@ -2,7 +2,7 @@ import * as React from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import type { MotionValue, Variants } from "framer-motion";
 import { FaGithub } from "react-icons/fa";
-import { GiLaurelCrown } from "react-icons/gi";
+import LampThemeSwitch from "./LampThemeSwitch";
 
 const RESUME_DRIVE_VIEW_URL =
   "https://drive.google.com/file/d/1DAkg4Zfzz--I806ZzJgdeOdf_-I8gmR6/view?usp=sharing";
@@ -21,6 +21,8 @@ type SiteHeaderProps = {
   headerBorderColor: MotionValue<string>;
   activeSection: string;
   navLinks: NavLink[];
+  theme: "dark" | "light";
+  onToggleTheme: () => void;
   onToggleMenu: () => void;
   onNavigate: (id: string) => void;
 };
@@ -163,6 +165,8 @@ export default function SiteHeader({
   headerBorderColor,
   activeSection,
   navLinks,
+  theme,
+  onToggleTheme,
   onToggleMenu,
   onNavigate,
 }: SiteHeaderProps) {
@@ -212,13 +216,18 @@ export default function SiteHeader({
       >
         <motion.div
           className="brand-wrap"
-          style={{ color: isMenuOpen ? "#e2e0d4" : headerTextColor }}
+          style={{
+            color:
+              isMenuOpen && theme === "dark" ? "#e2e0d4" : headerTextColor,
+          }}
         >
           <span className="brand-first">Seif</span>
           <span className="brand-last">Atef</span>
         </motion.div>
 
         <div className="header-actions">
+          <LampThemeSwitch theme={theme} onToggleTheme={onToggleTheme} />
+
           <motion.button
             type="button"
             className={`resume-btn ${isDownloadingResume ? "loading" : ""}`}
@@ -260,9 +269,10 @@ export default function SiteHeader({
             aria-label="Toggle navigation"
             onClick={onToggleMenu}
             style={{
-              borderColor: isMenuOpen
-                ? "rgba(255, 255, 255, 0.4)"
-                : headerBorderColor,
+              borderColor:
+                isMenuOpen && theme === "dark"
+                  ? "rgba(255, 255, 255, 0.4)"
+                  : headerBorderColor,
             }}
           >
             <span className="nav-btn-lines" aria-hidden="true">
@@ -361,31 +371,8 @@ export default function SiteHeader({
                 exit={{ opacity: 0, y: 10 }}
                 transition={{ delay: 0.6, duration: 0.5 }}
               >
-                <div className="laurel-container">
-                  <GiLaurelCrown className="laurel-icon" />
-                  <svg
-                    className="custom-core-icon"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <circle cx="12" cy="12" r="3" />
-                    <path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M4.93 19.07l2.12-2.12M16.95 7.05l2.12-2.12" />
-                    <circle
-                      cx="12"
-                      cy="12"
-                      r="8"
-                      strokeDasharray="4 4"
-                      strokeWidth="1"
-                      opacity="0.5"
-                    />
-                  </svg>
-                </div>
                 <p className="nav-subtitle">
-                  SOFTWARE ENGINEER | AI ENTHUSIAST
+                  SOFTWARE DEVELOPER | SYSTEMS &amp; APPLIED AI
                 </p>
               </motion.div>
             </div>

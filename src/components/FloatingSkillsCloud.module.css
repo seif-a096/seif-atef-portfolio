@@ -78,3 +78,66 @@
     font-size: 1rem;
   }
 }
+
+/* Lightweight GPU-free 2-column mobile skills grid */
+.mobileSkillsGrid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  padding: 4px 0 8px;
+}
+
+.mobileCategoryBlock {
+  background: var(--surface-card, rgba(15, 17, 26, 0.72));
+  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.1));
+  border-radius: 12px;
+  padding: 12px;
+}
+
+.mobileCategoryBlock:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
+.mobileCategoryTitle {
+  margin: 0 0 8px;
+  font-family: "Barlow Condensed", sans-serif;
+  font-size: 0.95rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.mobilePillList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.mobileSkillPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: var(--surface-pill, rgba(255, 255, 255, 0.06));
+  border: 1px solid var(--skill-color-alpha, rgba(255, 255, 255, 0.18));
+  color: var(--ink-primary, #e2e0d4);
+  font-family: "Mona Sans", sans-serif;
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.mobileSkillIcon {
+  color: var(--skill-color, #d2ff00);
+  font-size: 0.95rem;
+  flex-shrink: 0;
+}
+
+:global([data-theme="light"]) .mobileCategoryTitle {
+  filter: brightness(0.58) contrast(1.25);
+}
+
+:global([data-theme="light"]) .mobileSkillIcon {
+  filter: brightness(0.68) contrast(1.2);
+}

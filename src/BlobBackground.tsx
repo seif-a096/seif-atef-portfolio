@@ -1,5 +1,6 @@
 import * as React from "react";
 import { motion } from "framer-motion";
+import { useIsMobile, usePrefersReducedMotion } from "./hooks/useIsMobile";
 
 type BlobBackgroundProps = {
   backgroundColor: string;
@@ -23,6 +24,8 @@ export default function BlobBackground({
   strokeOpacity = 0.45,
 }: BlobBackgroundProps) {
   const filterId = React.useId();
+  const isMobile = useIsMobile(768);
+  const prefersReducedMotion = usePrefersReducedMotion();
 
   const seededValue = React.useCallback(
     (seed: number, min: number, max: number) => {
@@ -51,6 +54,21 @@ export default function BlobBackground({
       })),
     [blobCount, blobSpeed, seededValue],
   );
+
+  if (isMobile || prefersReducedMotion) {
+    return (
+      <div
+        style={{
+          position: "absolute",
+          inset: 0,
+          backgroundColor,
+          backgroundImage: `radial-gradient(circle at 18% 22%, ${blobColor}1f 0%, transparent 48%), radial-gradient(circle at 82% 78%, ${blobColor}18 0%, transparent 52%)`,
+          overflow: "hidden",
+          zIndex: 0,
+        }}
+      />
+    );
+  }
 
   return (
     <div

@@ -7,6 +7,7 @@ import {
   useTime,
   useTransform,
 } from "framer-motion";
+import { useIsMobile, usePrefersReducedMotion } from "./hooks/useIsMobile";
 
 // Module-level cache — always up-to-date regardless of component lifecycle.
 // This means that even if the mouse hasn't moved since the loader disappeared,
@@ -50,6 +51,36 @@ type CursorLensProps = {
  * @framerIntrinsicHeight 600
  */
 export default function CursorLens(props: CursorLensProps) {
+  const isMobile = useIsMobile(768);
+  const prefersReducedMotion = usePrefersReducedMotion();
+
+  if (isMobile || prefersReducedMotion) {
+    return (
+      <div
+        style={{
+          ...containerStyle,
+          backgroundColor: props.backgroundColor,
+          backgroundImage: `radial-gradient(circle at 50% 35%, ${props.blobOutlineColor}22 0%, transparent 60%)`,
+        }}
+      >
+        <div
+          style={{
+            ...layerContainerStyle,
+            zIndex: 10,
+            backgroundImage: `url(${props.baseImage})`,
+            backgroundSize: props.objectFit,
+            backgroundPosition: "center",
+            backgroundRepeat: "no-repeat",
+          }}
+        />
+      </div>
+    );
+  }
+
+  return <CursorLensDesktop {...props} />;
+}
+
+function CursorLensDesktop(props: CursorLensProps) {
   const {
     baseImage,
     revealImage,
