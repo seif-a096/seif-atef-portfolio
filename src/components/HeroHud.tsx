@@ -36,8 +36,8 @@ export default function HeroHud({ badges }: HeroHudProps) {
       </div>
 
       <div className="hero-bio">
-        <span>Full stack developer</span>
-        <span>AI enthusiast</span>
+        <span>Software Developer</span>
+        <span>Systems &amp; Applied AI</span>
       </div>
     </div>
   );

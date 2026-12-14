@@ -82,7 +82,7 @@ const pathVariants = {
 };
 
 export default function AnimatedHobbyStickers({
-  color = "rgba(210, 255, 0, 0.85)",
+  color = "var(--accent, #d2ff00)",
 }: AnimatedHobbyStickersProps = {}) {
   const [currentIndex, setCurrentIndex] = useState(0);
 

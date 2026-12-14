@@ -226,3 +226,7 @@
     max-width: 92vw;
   }
 }
+
+:global([data-theme="light"]) .contactFooter {
+  color: rgba(26, 30, 18, 0.65);
+}

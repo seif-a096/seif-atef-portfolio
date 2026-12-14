@@ -1,0 +1,64 @@
+.lampWrapper {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  pointer-events: auto;
+}
+
+.lampButton {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  width: 52px;
+  height: 62px;
+  margin: -14px 0 -8px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+  border-radius: 6px;
+}
+
+.lampButton:active {
+  cursor: grabbing;
+}
+
+.lampButton:focus-visible {
+  outline: 2px solid #d2ff00;
+  outline-offset: 2px;
+}
+
+.lampSvg {
+  width: 52px;
+  height: 70px;
+  overflow: visible;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.25));
+}
+
+.lightCone {
+  transition: opacity 0.25s ease;
+}
+
+.chainLine {
+  transition: stroke 0.2s ease;
+}
+
+.lampButton:hover .chainLine {
+  stroke: #d2ff00;
+}
+
+@media (max-width: 520px) {
+  .lampButton {
+    width: 44px;
+    height: 54px;
+    margin: -12px 0 -6px;
+  }
+
+  .lampSvg {
+    width: 44px;
+    height: 60px;
+  }
+}

@@ -121,7 +121,7 @@ export default function ContactSection() {
     <div className={styles.contactRoot}>
       {/* Header with Stickers */}
       <div className={styles.contactHeader}>
-        <AnimatedHobbyStickers color="white" />
+        <AnimatedHobbyStickers color="var(--ink-primary, #e2e0d4)" />
         <h2 className={`section-title ${styles.contactTitle}`}>Find Me On</h2>
       </div>
 

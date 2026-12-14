@@ -58,6 +58,66 @@
   filter: brightness(0.95);
 }
 
+.certPlaque {
+  width: 100%;
+  height: clamp(180px, 22vw, 280px);
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background:
+    radial-gradient(circle at 90% 12%, color-mix(in srgb, var(--cert-accent, #d2ff00) 14%, transparent), transparent 55%),
+    linear-gradient(155deg, #131610 0%, #0a0b09 100%);
+  box-sizing: border-box;
+}
+
+.plaqueTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.plaqueBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(210, 255, 0, 0.35);
+  font-family: "Mona Sans", sans-serif;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.plaqueTitle {
+  margin: 8px 0;
+  font-family: "Barlow Condensed", sans-serif;
+  font-size: clamp(22px, 2.3vw, 30px);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+  color: #f3f1e8;
+}
+
+.plaqueTopics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.plaqueTopic {
+  font-family: "Mona Sans", sans-serif;
+  font-size: 10px;
+  font-weight: 600;
+  color: rgba(226, 224, 212, 0.8);
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
 .hoverOverlay {
   position: absolute;
   inset: 0;
@@ -143,8 +203,17 @@
     width: clamp(220px, 76vw, 320px);
   }
 
-  .certImage {
+  .certImage,
+  .certPlaque {
     height: clamp(140px, 36vw, 210px);
+  }
+
+  .certPlaque {
+    padding: 14px 16px;
+  }
+
+  .plaqueTitle {
+    font-size: 18px;
   }
 
   .overlayText {
@@ -156,4 +225,33 @@
     padding: 8px 10px;
     gap: 6px;
   }
+}
+
+:global([data-theme="light"]) .certCard {
+  background: #ffffff;
+  border-color: rgba(26, 30, 18, 0.14);
+}
+
+:global([data-theme="light"]) .issuer {
+  color: rgba(26, 30, 18, 0.72);
+}
+
+:global([data-theme="light"]) .date {
+  color: rgba(26, 30, 18, 0.52);
+}
+
+:global([data-theme="light"]) .certPlaque {
+  background:
+    radial-gradient(circle at 90% 12%, color-mix(in srgb, var(--cert-accent, #4d6b08) 14%, transparent), transparent 55%),
+    linear-gradient(155deg, #f8f7f2 0%, #efede4 100%);
+}
+
+:global([data-theme="light"]) .plaqueTitle {
+  color: #1a1e12;
+}
+
+:global([data-theme="light"]) .plaqueTopic {
+  color: rgba(26, 30, 18, 0.82);
+  background: rgba(26, 30, 18, 0.06);
+  border-color: rgba(26, 30, 18, 0.12);
 }
